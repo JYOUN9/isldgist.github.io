@@ -503,7 +503,18 @@
       padding: 0;
     }
 
+    /* Let each card keep its own height; JS sizes the viewport to the active card. */
+    .research-carousel-track {
+      align-items: flex-start;
+    }
+
+    .research-carousel-viewport {
+      transition: height 0.35s ease;
+    }
+
+    /* Fixed offset so the arrows stay put when card heights differ. */
     .research-carousel-nav {
+      top: 6.5rem;
       width: 2rem;
       height: 2rem;
     }
@@ -874,12 +885,13 @@
 
   const initResearchCarousels = () => {
     document.querySelectorAll('[data-research-carousel]').forEach(root => {
+      const viewport = root.querySelector('.research-carousel-viewport');
       const track = root.querySelector('.research-carousel-track');
       const slides = Array.from(root.querySelectorAll('.research-carousel-slide'));
       const prev = root.querySelector('.research-carousel-nav.prev');
       const next = root.querySelector('.research-carousel-nav.next');
       const dotsWrap = root.querySelector('.research-carousel-dots');
-      if (!track || !prev || !next || !dotsWrap || !slides.length) return;
+      if (!viewport || !track || !prev || !next || !dotsWrap || !slides.length) return;
 
       let index = 0;
       const dots = [];
@@ -897,11 +909,21 @@
         dots.push(dot);
       });
 
+      // On mobile, match the viewport to the active card so shorter cards leave no blank space.
+      const mobileQuery = window.matchMedia('(max-width: 768px)');
+      const syncViewportHeight = () => {
+        const card = slides[index].firstElementChild;
+        viewport.style.height = mobileQuery.matches && card
+          ? Math.ceil(card.getBoundingClientRect().height) + 'px'
+          : '';
+      };
+
       const render = () => {
         track.style.transform = 'translateX(-' + (index * 100) + '%)';
         dots.forEach((dot, dotIndex) => {
           dot.classList.toggle('is-active', dotIndex === index);
         });
+        syncViewportHeight();
       };
 
       const goPrev = () => {
@@ -929,6 +951,13 @@
       });
 
       render();
+
+      // Card heights change when images load and when the screen is resized or rotated.
+      const cardResizeObserver = new ResizeObserver(syncViewportHeight);
+      slides.forEach(slide => {
+        if (slide.firstElementChild) cardResizeObserver.observe(slide.firstElementChild);
+      });
+      mobileQuery.addEventListener('change', syncViewportHeight);
     });
   };
 

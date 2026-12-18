@@ -2,7 +2,7 @@
 
 <style>
   #resources .max-w-prose {
-    max-width: min(1200px, 95vw) !important;
+    max-width: min(1400px, 95vw) !important;
     width: 100% !important;
   }
 
@@ -108,7 +108,7 @@
 
   #resources .resource-robot-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 1.15rem;
     margin-top: 0;
   }
@@ -121,23 +121,58 @@
     min-width: 0;
   }
 
-  #resources .resource-robot-image {
+  #resources .resource-robot-frame {
+    position: relative;
     width: 92%;
     aspect-ratio: 4 / 3;
+    margin: 0.1rem auto 0 auto;
+    overflow: hidden;
+    border-radius: 0.55rem;
+    background: #ffffff;
+  }
+
+  /* Robots: fit the photo to the frame height; only the left and right edges are cropped. */
+  #resources .resource-robot-image {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: auto;
+    height: 100%;
+    max-width: none;
+    margin: 0;
+  }
+
+  /* One wide photo for a whole section, such as Cloud Resources. */
+  #resources .resource-wide-image {
+    width: 100%;
+    aspect-ratio: 7 / 2;
     object-fit: cover;
-    object-position: center;
+    object-position: top;
     border-radius: 0.55rem;
     display: block;
-    margin-top: 0.1rem;
-    margin-left: auto;
-    margin-right: auto;
+    margin: 0.1rem 0 0.8rem 0;
     background: rgba(148, 163, 184, 0.14);
+  }
+
+  /* Servers: show the whole photo and leave the rest of the frame blank. */
+  #resources .resource-server-grid .resource-robot-image {
+    left: 0;
+    transform: none;
+    width: 100%;
+    object-fit: contain;
   }
 
   #resources .resource-robot-divider {
     width: 92%;
-    margin: -1.5rem auto 0.5rem auto;
+    margin: 0.5rem auto;
     border-top: 2px solid rgba(59, 130, 246, 0.45);
+  }
+
+  @media (min-width: 1024px) {
+    #resources .resource-robot-divider {
+      margin-top: 1rem;
+    }
   }
 
   #resources .resource-robot-name {
@@ -147,6 +182,31 @@
     color: #1e3a8a;
     line-height: 1.35;
     text-align: center;
+  }
+
+  /* Robots: wider photo boxes with a smaller gap between them. */
+  #resources .resource-robot-grid:not(.resource-server-grid) {
+    column-gap: 0.7rem;
+  }
+
+  #resources .resource-robot-grid:not(.resource-server-grid) .resource-robot-frame,
+  #resources .resource-robot-grid:not(.resource-server-grid) .resource-robot-divider {
+    width: 100%;
+  }
+
+  #resources .resource-robot-spec {
+    margin: 0.15rem 0 0 0;
+    font-size: 0.8rem;
+    color: #475569;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  /* Server names and specs are too long for four columns on phones. */
+  @media (max-width: 640px) {
+    #resources .resource-server-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   .dark #resources .resource-card {
@@ -183,17 +243,16 @@
     color: #cbd5e1;
   }
 
-  .dark #resources .resource-robot-image {
-    background: rgba(51, 65, 85, 0.55);
-    border-color: rgba(96, 165, 250, 0.35);
-  }
-
   .dark #resources .resource-robot-divider {
     border-top-color: rgba(96, 165, 250, 0.58);
   }
 
   .dark #resources .resource-robot-name {
     color: #bfdbfe;
+  }
+
+  .dark #resources .resource-robot-spec {
+    color: #cbd5e1;
   }
 
   @media (min-width: 1024px) {
@@ -210,25 +269,7 @@
         <h3 class="resource-card-title">{{ .title }}</h3>
         {{ if and .robots (gt (len .robots) 0) }}
           <div class="resource-card-content-start">
-            <div class="resource-robot-grid">
-            {{ range .robots }}
-              {{ $img := .image | default "" }}
-              {{ if and $img (not (or (hasPrefix $img "/") (hasPrefix $img "http://") (hasPrefix $img "https://") (hasPrefix $img "media/"))) }}
-                {{ $img = printf "media/resource/%s" $img }}
-              {{ end }}
-              <div class="resource-robot-item">
-                <img
-                  src="{{ $img | relURL }}"
-                  alt="{{ .name }}"
-                  class="resource-robot-image"
-                  loading="lazy"
-                  decoding="async"
-                >
-                <div class="resource-robot-divider"></div>
-                <p class="resource-robot-name">{{ .name }}</p>
-              </div>
-            {{ end }}
-            </div>
+            {{ partial "resource-photo-grid.html" (dict "items" .robots) }}
           </div>
         {{ else if and .sections (gt (len .sections) 0) }}
           <div class="resource-card-content-start">
@@ -236,7 +277,20 @@
               {{ range .sections }}
                 <div class="resource-subsection">
                   <p class="resource-subsection-title">{{ .title }}</p>
-                  {{ if and .items (gt (len .items) 0) }}
+                  {{ with .image }}
+                    <img
+                      src="{{ partial "resource-image-url.html" . }}"
+                      alt=""
+                      class="resource-wide-image"
+                      loading="lazy"
+                      decoding="async"
+                    >
+                  {{ end }}
+                  {{ if and .robots (gt (len .robots) 0) }}
+                    {{ partial "resource-photo-grid.html" (dict "items" .robots) }}
+                  {{ else if and .servers (gt (len .servers) 0) }}
+                    {{ partial "resource-photo-grid.html" (dict "items" .servers "isServer" true) }}
+                  {{ else if and .items (gt (len .items) 0) }}
                     <ul class="resource-subsection-list">
                       {{ range .items }}
                         <li>{{ . }}</li>

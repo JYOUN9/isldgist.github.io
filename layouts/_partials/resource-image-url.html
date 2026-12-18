@@ -1,0 +1,6 @@
+{{/* Turns an image value from resources.yaml into a URL. Bare file names live in static/media/resource/. */}}
+{{ $img := . | default "" }}
+{{ if and $img (not (or (hasPrefix $img "/") (hasPrefix $img "http://") (hasPrefix $img "https://") (hasPrefix $img "media/"))) }}
+  {{ $img = printf "media/resource/%s" $img }}
+{{ end }}
+{{ return ($img | relURL) }}
