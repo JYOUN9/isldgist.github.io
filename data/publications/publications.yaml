@@ -8,6 +8,22 @@
 #   page: https://...
 #   code: https://github.com/...
 #   link: https://...
+- slug: Quantinue-2026
+  title: "Quantinue: Quantization as Unlearning Operator"
+  authors:
+    - Sihyeong Lee*
+    - Hyeonwoo Park*
+    - Bomin Kang
+    - Daehee Park†
+  venue: ICLR
+  category: conference
+  date: 2027-04-26
+  method: Quantization
+  domain: NLP
+  task: LLM Unlearning
+  tags: [LLM Unlearning, Quantization, NLP]
+  links:
+
 - slug: Scene-Grounded-2026
   title: "Learning Scene-Grounded Interaction Priors for Scene-Aware Human Motion Prediction"
   authors:
