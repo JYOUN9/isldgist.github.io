@@ -245,8 +245,13 @@
     {{ end }}
     {{ $tags := slice }}
     {{ range $item.tags }}
-      {{ with index $researchTitles . }}
+      {{ $tag := trim (printf "%v" .) " \t\r\n" }}
+      {{ with index $researchTitles $tag }}
         {{ $tags = $tags | append . }}
+      {{ else }}
+        {{ with $tag }}
+          {{ $tags = $tags | append . }}
+        {{ end }}
       {{ end }}
     {{ end }}
     {{ $paper = trim (printf "%v" $paper) " \t\r\n" }}

@@ -1,4 +1,4 @@
-# Use one to three research topic slugs from data/research/ in tags.
+# tags: a research topic slug from data/research/ shows as that topic's title; any other text shows as written.
 # Use categories for entries that appear under more than one category filter.
 # Optional link fields per publication:
 # links:
