@@ -1,0 +1,33 @@
+{{/* Order items by their `category` in resources.yaml. The category is not shown on the page;
+      items without one of these categories come last, in file order. */}}
+{{ $items := .items }}
+{{ $categoryOrder := slice "arm" "gripper" "humanoid" "quadruped" }}
+{{ $sorted := slice }}
+{{ range $category := $categoryOrder }}
+  {{ range $items }}
+    {{ if eq (lower (.category | default "")) $category }}{{ $sorted = $sorted | append . }}{{ end }}
+  {{ end }}
+{{ end }}
+{{ range $items }}
+  {{ if not (in $categoryOrder (lower (.category | default ""))) }}{{ $sorted = $sorted | append . }}{{ end }}
+{{ end }}
+<div class="resource-robot-grid{{ if .isServer }} resource-server-grid{{ end }}">
+{{ range $sorted }}
+  <div class="resource-robot-item">
+    <div class="resource-robot-frame">
+      <img
+        src="{{ partial "resource-image-url.html" .image }}"
+        alt="{{ .name }}"
+        class="resource-robot-image"
+        loading="lazy"
+        decoding="async"
+      >
+    </div>
+    <div class="resource-robot-divider"></div>
+    <p class="resource-robot-name">{{ .name }}</p>
+    {{ range .specs }}
+      <p class="resource-robot-spec">{{ . }}</p>
+    {{ end }}
+  </div>
+{{ end }}
+</div>
