@@ -19,9 +19,9 @@
   category: conference
   date: 2027-04-26
   method: Quantization
-  domain: NLP
+  domain: Trustworthy
   task: LLM Unlearning
-  tags: [LLM Unlearning, Quantization, NLP]
+  tags: [LLM Unlearning, Quantization, Trustworthy]
   links:
 
 - slug: Scene-Grounded-2026
