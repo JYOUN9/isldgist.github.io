@@ -1,3 +1,11 @@
+- date: 2026-12-17
+  type: publication
+  title: "One paper accepted at ICLR 2027"
+  description: |-
+    The paper is “Quantinue: Quantization as Unlearning Operator” by Sihyeong Lee*, Hyeonwoo Park*, Bomin Kang, and Daehee Park†.
+    Congratulations to all authors 🎉
+  image: "media/news/iclr_2027.svg"
+
 - date: 2026-11
   type: Honor
   title: "Hyundong Kim received the Best Presentation Award at the 2026 DGIST Student Conference 🎖️"
